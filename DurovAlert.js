@@ -4,7 +4,7 @@ const WebSocket          = require('ws');
 const axios              = require('axios');
 const PersistentStorage  = require('./persistentStorage');
 const { formatAction, linkPreviewOptions } = require('./actions');
-const { getTonscanAddressbook, fetchNftNameFromUri } = require('./utils');
+const { getTonscanAddressbook, fetchNftNameFromUri, fetchNftUriFromChain } = require('./utils');
 
 // ── Config ────────────────────────────────────────────────
 const bot     = new Telegraf(process.env.BOT_TOKEN);
@@ -79,6 +79,18 @@ async function getNftInfo(nftAddress) {
   if (!name && uri) {
     try { name = await fetchNftNameFromUri(uri); }
     catch (e) { console.error(`NFT content error: ${e.message}`); }
+  }
+
+  // Fallback: the indexer gave no name and no URI (a fresh NFT, e.g. a gift
+  // just withdrawn from Telegram). Read the URI from the chain itself.
+  if (!name && !uri) {
+    try {
+      await rateLimiter.throttle();
+      const chainUri = await fetchNftUriFromChain(nftAddress, API_KEY);
+      if (chainUri) name = await fetchNftNameFromUri(chainUri);
+    } catch (e) {
+      console.error(`NFT chain content error: ${e.message}`);
+    }
   }
 
   if (!name) return { name: null, image: null };

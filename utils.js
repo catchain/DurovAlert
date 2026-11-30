@@ -72,8 +72,23 @@ async function fetchNftNameFromUri(uri, http = axios) {
     return name ? name.slice(0, 100) : null;
 }
 
+// Reads the NFT content URI straight from the chain (toncenter v2, liteserver).
+// Fallback for a fresh NFT: the v3 indexer knows nothing about it yet.
+async function fetchNftUriFromChain(address, apiKey, http = axios) {
+    if (typeof address !== 'string' || !address) return null;
+    const { data } = await http.get('https://toncenter.com/api/v2/getTokenData', {
+        params: { address },
+        headers: apiKey ? { 'X-API-Key': apiKey } : {},
+        timeout: 4000,
+    });
+    const content = data?.ok ? data.result?.content : null;
+    if (content?.type !== 'offchain') return null;
+    return typeof content.data === 'string' && content.data ? content.data : null;
+}
+
 module.exports = {
     fetchNftNameFromUri,
+    fetchNftUriFromChain,
     escapeMarkdown,
     formatTemplate,
     shortenAddress,

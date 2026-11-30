@@ -678,3 +678,22 @@ describe('fetchNftNameFromUri', () => {
     expect(await fetchNftNameFromUri('https://example.com/a.json', http({}))).toBeNull();
   });
 });
+
+describe('fetchNftUriFromChain', () => {
+  const { fetchNftUriFromChain } = require('./utils');
+  const http = (data) => ({ calls: [], get(url, opts) { this.calls.push([url, opts]); return Promise.resolve({ data }); } });
+  const nft = 'EQBqnP1fZzUj2a6cOhFqRe7_hlA53UQEt-8Urp3EzbtGvZzd';
+
+  test('reads the off-chain URI from getTokenData', async () => {
+    const h = http({ ok: true, result: { content: { type: 'offchain', data: 'https://nft.fragment.com/gift/hoarsehorse-9652.json' } } });
+    expect(await fetchNftUriFromChain(nft, 'KEY', h)).toBe('https://nft.fragment.com/gift/hoarsehorse-9652.json');
+    expect(h.calls[0][0]).toBe('https://toncenter.com/api/v2/getTokenData');
+    expect(h.calls[0][1].params).toEqual({ address: nft });
+    expect(h.calls[0][1].headers).toEqual({ 'X-API-Key': 'KEY' });
+  });
+
+  test('returns null for on-chain content or an error answer', async () => {
+    expect(await fetchNftUriFromChain(nft, '', http({ ok: true, result: { content: { type: 'onchain', data: {} } } }))).toBeNull();
+    expect(await fetchNftUriFromChain(nft, '', http({ ok: false, error: 'not found' }))).toBeNull();
+  });
+});
