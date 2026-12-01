@@ -66,11 +66,11 @@ const T = {
   },
 
   stake_deposit: {
-    deposit: '📥 <a href="{txLink}">Stake</a> <b>{amount} GRAM</b> {provider}',
+    deposit: '📥 <a href="{txLink}">Stake</a> <b>{amount} GRAM</b>',
   },
 
   stake_withdrawal: {
-    withdrawal: '📤 <a href="{txLink}">Unstake</a> <b>{amount} GRAM</b> {provider}',
+    withdrawal: '📤 <a href="{txLink}">Unstake</a> <b>{amount} GRAM</b>',
   },
 
   dex_deposit_liquidity: {
@@ -387,29 +387,17 @@ const handlers = {
   // ── Staking ─────────────────────────────────────────
   async stake_deposit(d, ctx) {
     if (!ctx.isOwn(d.stake_holder)) return null;
-    const poolLink = `https://tonscan.org/address/${encodeURIComponent(ctx.friendly(d.pool))}`;
-    const provider = (d.provider && d.pool)
-      ? `via <a href="${poolLink}">${escapeMarkdown(d.provider)}</a>`
-      : '';
-
     return formatTemplate(T.stake_deposit.deposit, {
       txLink:   ctx.txLink,
       amount:   escapeMarkdown(formatTonAmount(d.amount)),
-      provider,
     });
   },
 
   async stake_withdrawal(d, ctx) {
     if (!ctx.isOwn(d.stake_holder)) return null;
-    const poolLink = `https://tonscan.org/address/${encodeURIComponent(ctx.friendly(d.pool))}`;
-    const provider = (d.provider && d.pool)
-      ? `via <a href="${poolLink}">${escapeMarkdown(d.provider)}</a>`
-      : '';
-
     return formatTemplate(T.stake_withdrawal.withdrawal, {
       txLink:   ctx.txLink,
       amount:   escapeMarkdown(formatTonAmount(d.amount)),
-      provider,
     });
   },
 

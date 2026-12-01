@@ -227,7 +227,8 @@ describe('Outgoing filter — only Durov-initiated actions pass', () => {
     expect(msg).toBeTruthy();
     expect(msg).toContain('Stake');
     expect(msg).toContain('50 000 GRAM');
-    expect(msg).toContain('Tonstakers');
+    expect(msg).not.toContain('via');
+    expect(msg).not.toContain('Tonstakers');
   });
 
   test('stake_deposit: other holder skipped', async () => {
@@ -246,6 +247,7 @@ describe('Outgoing filter — only Durov-initiated actions pass', () => {
     const msg = await formatAction(action, resp(), baseConfig);
     expect(msg).toBeTruthy();
     expect(msg).toContain('Unstake');
+    expect(msg).not.toContain('via');
   });
 
   test('jetton_burn: Durov passes', async () => {
