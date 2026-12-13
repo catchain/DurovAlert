@@ -4,6 +4,7 @@ const {
   shortenAddress,
   formatNumber,
   formatTonAmount,
+  formatStakeAmount,
   formatDexName,
   formatTokenSymbol,
 } = require('./utils');
@@ -389,7 +390,7 @@ const handlers = {
     if (!ctx.isOwn(d.stake_holder)) return null;
     return formatTemplate(T.stake_deposit.deposit, {
       txLink:   ctx.txLink,
-      amount:   escapeMarkdown(formatTonAmount(d.amount)),
+      amount:   escapeMarkdown(formatStakeAmount(d.amount)),
     });
   },
 
@@ -397,7 +398,7 @@ const handlers = {
     if (!ctx.isOwn(d.stake_holder)) return null;
     return formatTemplate(T.stake_withdrawal.withdrawal, {
       txLink:   ctx.txLink,
-      amount:   escapeMarkdown(formatTonAmount(d.amount)),
+      amount:   escapeMarkdown(formatStakeAmount(d.amount)),
     });
   },
 

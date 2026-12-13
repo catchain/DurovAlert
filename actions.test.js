@@ -250,6 +250,22 @@ describe('Outgoing filter — only Durov-initiated actions pass', () => {
     expect(msg).not.toContain('via');
   });
 
+  test('stake_withdrawal: liquid-stake dust rounds to whole GRAM', async () => {
+    const action = makeAction('stake_withdrawal', {
+      stake_holder: WALLET, pool: POOL, amount: '49999998508064',
+    });
+    const msg = await formatAction(action, resp(), baseConfig);
+    expect(msg).toContain('<b>50 000 GRAM</b>');
+  });
+
+  test('stake_deposit: real fraction is kept', async () => {
+    const action = makeAction('stake_deposit', {
+      stake_holder: WALLET, pool: POOL, amount: '12345500000000',
+    });
+    const msg = await formatAction(action, resp(), baseConfig);
+    expect(msg).toContain('12 345.5 GRAM');
+  });
+
   test('jetton_burn: Durov passes', async () => {
     const action = makeAction('jetton_burn', {
       owner: WALLET, asset: ASSET, amount: '500000000',

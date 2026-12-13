@@ -32,6 +32,22 @@ const formatTonAmount = (nanotons) => {
     return formatNumber(tonAmount);
 };
 
+// Liquid staking converts GRAM through a pool jetton, so a round stake
+// comes back as 49 999.998508064. Snap such amounts to a whole GRAM.
+// Tolerance: 0.01 GRAM or 1 ppm of the amount, whichever is larger.
+const formatStakeAmount = (nanotons) => {
+    let n;
+    try { n = BigInt(nanotons); } catch { return formatTonAmount(nanotons); }
+    const NANO = 1_000_000_000n;
+    const whole = (n + NANO / 2n) / NANO * NANO;
+    const diff = n > whole ? n - whole : whole - n;
+    const minTol = 10_000_000n;            // 0.01 GRAM
+    const relTol = n / 1_000_000n;         // 1 ppm
+    const tol = relTol > minTol ? relTol : minTol;
+    if (whole > 0n && diff <= tol) return formatNumber(whole / NANO);
+    return formatTonAmount(nanotons);
+};
+
 const formatTokenSymbol = (symbol) => {
     if (!symbol) return '';
     return symbol === 'pTON' ? 'TON' : symbol;
@@ -94,6 +110,7 @@ module.exports = {
     shortenAddress,
     formatNumber,
     formatTonAmount,
+    formatStakeAmount,
     formatTokenSymbol,
     formatDexName,
     getTonscanAddressbook,
