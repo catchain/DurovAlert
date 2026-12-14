@@ -463,6 +463,20 @@ describe('Edge cases', () => {
     expect(msg).toContain('Mint');
   });
 
+  test('nft_mint to own wallet (airdrop) is skipped', async () => {
+    const action = makeAction('nft_mint', { nft_item: OTHER, owner: WALLET });
+    const msg = await formatAction(action, resp(), baseConfig);
+    expect(msg).toBeNull();
+  });
+
+  test('jetton_mint to own wallet (airdrop) is skipped', async () => {
+    const action = makeAction('jetton_mint', {
+      asset: ASSET, amount: '67000000000', receiver: WALLET,
+    });
+    const msg = await formatAction(action, resp(), baseConfig);
+    expect(msg).toBeNull();
+  });
+
   test('getNftInfo failure does not crash nft_transfer', async () => {
     const failConfig = {
       ...baseConfig,
@@ -483,7 +497,7 @@ describe('Edge cases', () => {
     const meta = { [NFT]: { is_indexed: true, token_info: [{ type: 'nft_items', extra: { domain: 'tonnel.ton' } }] } };
     for (const [type, extra] of [
       ['nft_transfer', { old_owner: WALLET, new_owner: OTHER, is_purchase: false, comment: null, is_encrypted_comment: false }],
-      ['nft_mint',     { owner: WALLET }],
+      ['nft_mint',     { owner: OTHER }],
       ['auction_bid',  { bidder: WALLET, amount: '1000000000' }],
     ]) {
       const msg = await formatAction(makeAction(type, { nft_item: NFT, ...extra }), resp({ ...mockMeta, ...meta }), cfg);

@@ -249,6 +249,8 @@ const handlers = {
 
   // ── Jetton Mint ─────────────────────────────────────
   async jetton_mint(d, ctx) {
+    // Mint to an own wallet is an airdrop (often spam), not Durov's action
+    if (ctx.isOwn(d.receiver)) return null;
     const { symbol } = ctx.tokenInfo(d.asset);
     return formatTemplate(T.jetton_mint.mint, {
       txLink: ctx.txLink,
@@ -334,6 +336,8 @@ const handlers = {
 
   // ── NFT Mint ────────────────────────────────────────
   async nft_mint(d, ctx) {
+    // Mint to an own wallet is an airdrop (often spam), not Durov's action
+    if (ctx.isOwn(d.owner)) return null;
     const nftName = await resolveNftName(ctx, d.nft_item);
 
     return formatTemplate(T.nft_mint.mint, {
